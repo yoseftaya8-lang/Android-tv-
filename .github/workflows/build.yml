@@ -1,0 +1,26 @@
+name: Build APK
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip project
+        run: unzip -o -q YosefGames-AndroidTV-project*.zip -d project
+      - name: Check PS1 core (32 and 64 bit)
+        run: |
+          test -s project/app/src/main/jniLibs/armeabi-v7a/libpcsx.so
+          test -s project/app/src/main/jniLibs/arm64-v8a/libpcsx.so
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Build
+        run: gradle -p project assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: YosefGames-AndroidTV
+          path: project/app/build/outputs/apk/debug/app-debug.apk
